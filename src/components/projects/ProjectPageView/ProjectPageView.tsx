@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 import {
@@ -11,15 +13,18 @@ import {
   ProjectTextMedia,
   ProjectVideo,
 } from "@/components/projects/ProjectBlocks/ProjectBlocks";
+import { ProjectMediaMasonry } from "@/components/projects/ProjectMediaMasonry/ProjectMediaMasonry";
 import { ContactCTA } from "@/components/sections/ContactCTA/ContactCTA";
 import { Button } from "@/components/ui/Button/Button";
 import {
   getProjectMetaFields,
+  getProjectSiteLink,
   type Project,
   type ProjectSection,
 } from "@/data/projects";
 import { encodePublicPath } from "@/lib/assets";
 import { createScrollReveal } from "@/lib/scrollReveal";
+import { cn } from "@/utils/cn";
 
 import styles from "./ProjectPageView.module.css";
 
@@ -52,9 +57,32 @@ function Reveal({ children }: { children: ReactNode }) {
   );
 }
 
+function ProjectSiteButton({
+  url,
+  label,
+}: {
+  url: string;
+  label: string;
+}) {
+  return (
+    <Button
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={styles.siteButton}
+    >
+      {label}
+      <ArrowUpRight aria-hidden size={16} strokeWidth={1.75} />
+    </Button>
+  );
+}
+
 function renderSection(project: Project, section: ProjectSection, index: number) {
   switch (section.type) {
-    case "intro":
+    case "intro": {
+      const siteLink = getProjectSiteLink(project);
+      const isSvg = section.visual.src.toLowerCase().endsWith(".svg");
+
       return (
         <header key={`intro-${index}`} className={styles.intro}>
           <div className={styles.introCopy}>
@@ -63,14 +91,44 @@ function renderSection(project: Project, section: ProjectSection, index: number)
               {section.title}
             </h1>
             <p className={styles.presentation}>{section.presentation}</p>
+            {siteLink ? (
+              <div className={styles.introActions}>
+                <ProjectSiteButton url={siteLink.url} label={siteLink.label} />
+              </div>
+            ) : null}
           </div>
-          <ProjectFullBleed
-            media={section.visual}
-            priority
-            fit={section.visual.fit}
-          />
+          <figure
+            className={cn(
+              styles.introVisual,
+              section.visual.fit === "contain" && styles.introVisualContain,
+              section.visual.width &&
+                section.visual.height &&
+                styles.introVisualNative,
+            )}
+            style={
+              section.visual.width && section.visual.height
+                ? {
+                    aspectRatio: `${section.visual.width} / ${section.visual.height}`,
+                  }
+                : undefined
+            }
+          >
+            <Image
+              src={section.visual.src}
+              alt={section.visual.alt}
+              fill
+              preload
+              sizes="(max-width: 48rem) 100vw, 38vw"
+              unoptimized={isSvg}
+              className={cn(
+                styles.introVisualMedia,
+                section.visual.fit === "contain" && styles.introVisualMediaContain,
+              )}
+            />
+          </figure>
         </header>
       );
+    }
 
     case "meta": {
       const fields = getProjectMetaFields(project);
@@ -161,6 +219,19 @@ function renderSection(project: Project, section: ProjectSection, index: number)
         />
       );
 
+    case "masonry":
+      if (section.media.length === 0) {
+        return null;
+      }
+      return (
+        <ProjectMediaMasonry
+          key={`masonry-${index}`}
+          title={section.title}
+          body={section.body}
+          media={section.media}
+        />
+      );
+
     case "video":
       return (
         <ProjectVideo
@@ -186,7 +257,14 @@ function renderSection(project: Project, section: ProjectSection, index: number)
         />
       );
 
-    case "outcome":
+    case "outcome": {
+      const siteLink = section.siteUrl
+        ? {
+            url: section.siteUrl,
+            label: section.siteLabel ?? "Visiter le site",
+          }
+        : null;
+
       return (
         <section
           key={`outcome-${index}`}
@@ -195,49 +273,55 @@ function renderSection(project: Project, section: ProjectSection, index: number)
             section.title ? `outcome-title-${index}` : undefined
           }
         >
-          {section.title ? (
-            <h2 id={`outcome-title-${index}`} className={styles.outcomeTitle}>
-              {section.title}
-            </h2>
-          ) : null}
-          <figure className={styles.outcomeVideo}>
-            <video
-              className={styles.outcomePlayer}
-              src={encodePublicPath(section.video.src)}
-              poster={
-                section.video.poster
-                  ? encodePublicPath(section.video.poster)
-                  : undefined
-              }
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              controls={false}
-              disablePictureInPicture
-              disableRemotePlayback
-              aria-label={
-                section.video.alt ?? "Vidéo de navigation du projet"
-              }
-            >
-              Votre navigateur ne prend pas en charge la lecture vidéo.
-            </video>
-          </figure>
-          {section.siteUrl ? (
-            <div className={styles.outcomeActions}>
-              <Button
-                href={section.siteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.siteButton}
-              >
-                {section.siteLabel ?? "Voir le site"}
-              </Button>
+          {section.title || siteLink ? (
+            <div className={styles.outcomeHead}>
+              {section.title ? (
+                <h2
+                  id={`outcome-title-${index}`}
+                  className={styles.outcomeTitle}
+                >
+                  {section.title}
+                </h2>
+              ) : null}
+              {siteLink ? (
+                <div className={styles.outcomeActions}>
+                  <ProjectSiteButton
+                    url={siteLink.url}
+                    label={siteLink.label}
+                  />
+                </div>
+              ) : null}
             </div>
+          ) : null}
+          {section.video ? (
+            <figure className={styles.outcomeVideo}>
+              <video
+                className={styles.outcomePlayer}
+                src={encodePublicPath(section.video.src)}
+                poster={
+                  section.video.poster
+                    ? encodePublicPath(section.video.poster)
+                    : undefined
+                }
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                controls={false}
+                disablePictureInPicture
+                disableRemotePlayback
+                aria-label={
+                  section.video.alt ?? "Vidéo de navigation du projet"
+                }
+              >
+                Votre navigateur ne prend pas en charge la lecture vidéo.
+              </video>
+            </figure>
           ) : null}
         </section>
       );
+    }
 
     case "contact":
       // CTA global unique — rendu via <ContactCTA /> hors sections projet.
@@ -270,12 +354,10 @@ export function ProjectPageView({ project }: ProjectPageViewProps) {
                 <h1 id="project-title" className={styles.title}>
                   {project.title}
                 </h1>
-                <p className={styles.presentation}>
-                  {isInProgress ? "Projet en cours." : project.subtitle}
+                <p className={styles.presentation}>{project.subtitle}</p>
+                <p className={styles.splitBody}>
+                  {isInProgress ? "Le projet arrive bientôt." : "Contenu à venir."}
                 </p>
-                {!isInProgress ? (
-                  <p className={styles.splitBody}>Contenu à venir.</p>
-                ) : null}
                 <Link href="/projets" className={styles.back}>
                   Retour aux projets
                 </Link>

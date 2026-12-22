@@ -11,13 +11,24 @@ import {
 import gsap from "gsap";
 
 import { ProjectCard } from "@/components/projects/ProjectCard/ProjectCard";
-import { projects } from "@/data/projects";
+import { getProjectStatus, projects } from "@/data/projects";
 import { cn } from "@/utils/cn";
 
 import styles from "./ProjectGallery.module.css";
 
 const DRAG_THRESHOLD_PX = 10;
+const LOOP_COPIES = 3;
+const DRAG_LERP = 0.22;
+const WHEEL_LERP = 0.16;
+const COAST_FRICTION = 0.945;
+const COAST_STOP_VELOCITY = 0.015;
 const NATIVE_SCROLL_QUERY = "(max-width: 47.9375rem), (pointer: coarse)";
+
+const galleryProjects = projects.filter(
+  (project) => getProjectStatus(project) !== "teaser",
+);
+
+type MotionMode = "idle" | "drag" | "coast" | "wheel";
 
 function subscribeNativeScroll(onStoreChange: () => void) {
   const media = window.matchMedia(NATIVE_SCROLL_QUERY);
@@ -33,6 +44,25 @@ function getNativeScrollServerSnapshot() {
   return true;
 }
 
+function wrapValue(value: number, loop: number) {
+  if (loop <= 0) {
+    return value;
+  }
+
+  let next = value % loop;
+  if (next > 0) {
+    next -= loop;
+  }
+  if (next <= -loop) {
+    next += loop;
+  }
+  return next;
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function ProjectGallery() {
   const nativeScroll = useSyncExternalStore(
     subscribeNativeScroll,
@@ -45,7 +75,8 @@ export function ProjectGallery() {
   const trackRef = useRef<HTMLUListElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
 
-  const xRef = useRef(0);
+  const currentXRef = useRef(0);
+  const targetXRef = useRef(0);
   const startXRef = useRef(0);
   const pointerStartRef = useRef(0);
   const isDraggingRef = useRef(false);
@@ -53,38 +84,130 @@ export function ProjectGallery() {
   const didDragRef = useRef(false);
   const suppressClickRef = useRef(false);
   const velocityRef = useRef(0);
-  const lastXRef = useRef(0);
-  const lastTimeRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+  const lastPointerTimeRef = useRef(0);
+  const lastFrameTimeRef = useRef(0);
+  const lastRenderXRef = useRef(0);
   const activePointerRef = useRef<number | null>(null);
+  const loopWidthRef = useRef(0);
+  const wrappingScrollRef = useRef(false);
+  const motionModeRef = useRef<MotionMode>("idle");
+  const rafRef = useRef<number | null>(null);
 
-  const getBounds = useCallback(() => {
-    const viewport = viewportRef.current;
+  const measureLoopWidth = useCallback(() => {
     const track = trackRef.current;
-    if (!viewport || !track) {
-      return { min: 0, max: 0 };
+    if (!track) {
+      loopWidthRef.current = 0;
+      return 0;
     }
 
-    const overflow = track.scrollWidth - viewport.clientWidth;
-    return {
-      min: overflow > 0 ? -overflow : 0,
-      max: 0,
-    };
+    const slides = track.querySelectorAll<HTMLElement>("[data-slide]");
+    const first = slides[0];
+    const secondSetFirst = slides[galleryProjects.length];
+    const loop =
+      first && secondSetFirst ? secondSetFirst.offsetLeft - first.offsetLeft : 0;
+    loopWidthRef.current = loop;
+    return loop;
   }, []);
 
-  const setX = useCallback(
-    (value: number, withBounds = true) => {
-      const track = trackRef.current;
-      if (!track) {
+  const renderX = useCallback((value: number) => {
+    const track = trackRef.current;
+    if (!track) {
+      return;
+    }
+
+    gsap.set(track, { x: wrapValue(value, loopWidthRef.current) });
+  }, []);
+
+  const stopMotionLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const tickMotion = useCallback(
+    (now: number) => {
+      const mode = motionModeRef.current;
+      const previousTime = lastFrameTimeRef.current || now;
+      const dt = Math.min(32, Math.max(8, now - previousTime));
+      lastFrameTimeRef.current = now;
+
+      if (prefersReducedMotion()) {
+        currentXRef.current = targetXRef.current;
+        renderX(currentXRef.current);
+        motionModeRef.current = "idle";
+        rafRef.current = null;
         return;
       }
 
-      const { min, max } = getBounds();
-      const next = withBounds ? Math.min(max, Math.max(min, value)) : value;
-      xRef.current = next;
-      gsap.set(track, { x: next });
+      if (mode === "drag" || mode === "wheel") {
+        const lerp = mode === "drag" ? DRAG_LERP : WHEEL_LERP;
+        const frameLerp = 1 - Math.pow(1 - lerp, dt / 16.67);
+        currentXRef.current +=
+          (targetXRef.current - currentXRef.current) * frameLerp;
+
+        if (
+          mode === "wheel" &&
+          Math.abs(targetXRef.current - currentXRef.current) < 0.15
+        ) {
+          currentXRef.current = targetXRef.current;
+          motionModeRef.current = "idle";
+        }
+      } else if (mode === "coast") {
+        currentXRef.current += velocityRef.current * dt;
+        targetXRef.current = currentXRef.current;
+        velocityRef.current *= Math.pow(COAST_FRICTION, dt / 16.67);
+
+        if (Math.abs(velocityRef.current) < COAST_STOP_VELOCITY) {
+          velocityRef.current = 0;
+          motionModeRef.current = "idle";
+        }
+      }
+
+      const moved = currentXRef.current - lastRenderXRef.current;
+      if (mode === "drag") {
+        velocityRef.current = velocityRef.current * 0.72 + (moved / dt) * 0.28;
+      }
+      lastRenderXRef.current = currentXRef.current;
+      renderX(currentXRef.current);
+
+      if (motionModeRef.current === "idle") {
+        rafRef.current = null;
+        return;
+      }
+
+      rafRef.current = requestAnimationFrame(tickMotion);
     },
-    [getBounds],
+    [renderX],
   );
+
+  const startMotionLoop = useCallback(() => {
+    if (rafRef.current !== null) {
+      return;
+    }
+
+    lastFrameTimeRef.current = performance.now();
+    rafRef.current = requestAnimationFrame(tickMotion);
+  }, [tickMotion]);
+
+  const wrapNativeScroll = useCallback(() => {
+    const viewport = viewportRef.current;
+    const loop = loopWidthRef.current || measureLoopWidth();
+    if (!viewport || loop <= 0 || wrappingScrollRef.current) {
+      return;
+    }
+
+    if (viewport.scrollLeft >= loop * 2) {
+      wrappingScrollRef.current = true;
+      viewport.scrollLeft -= loop;
+      wrappingScrollRef.current = false;
+    } else if (viewport.scrollLeft <= 0) {
+      wrappingScrollRef.current = true;
+      viewport.scrollLeft += loop;
+      wrappingScrollRef.current = false;
+    }
+  }, [measureLoopWidth]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -93,28 +216,75 @@ export function ProjectGallery() {
       return;
     }
 
+    measureLoopWidth();
+
     if (nativeScroll) {
-      gsap.killTweensOf(track);
+      stopMotionLoop();
       gsap.set(track, { clearProps: "transform,x" });
-      xRef.current = 0;
-      return;
+      currentXRef.current = 0;
+      targetXRef.current = 0;
+      motionModeRef.current = "idle";
+
+      const loop = loopWidthRef.current;
+      if (loop > 0) {
+        viewport.scrollLeft = loop;
+      }
+
+      const onScroll = () => {
+        wrapNativeScroll();
+      };
+
+      viewport.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", measureLoopWidth);
+
+      return () => {
+        viewport.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", measureLoopWidth);
+      };
     }
 
-    const scrolled = viewport.scrollLeft;
-    if (scrolled > 0) {
-      viewport.scrollLeft = 0;
-      setX(-scrolled, true);
-    } else {
-      gsap.set(track, { x: xRef.current });
-    }
+    viewport.scrollLeft = 0;
+    renderX(currentXRef.current);
 
     const onResize = () => {
-      setX(xRef.current, true);
+      measureLoopWidth();
+      renderX(currentXRef.current);
     };
 
+    const onWheel = (event: WheelEvent) => {
+      if (isDraggingRef.current) {
+        return;
+      }
+
+      const horizontal =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
+      if (!horizontal) {
+        return;
+      }
+
+      event.preventDefault();
+      const delta = event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX;
+      targetXRef.current -= delta;
+      motionModeRef.current = "wheel";
+      startMotionLoop();
+    };
+
+    viewport.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [nativeScroll, setX]);
+
+    return () => {
+      viewport.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", onResize);
+      stopMotionLoop();
+    };
+  }, [
+    measureLoopWidth,
+    nativeScroll,
+    renderX,
+    startMotionLoop,
+    stopMotionLoop,
+    wrapNativeScroll,
+  ]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -201,13 +371,14 @@ export function ProjectGallery() {
     isDraggingRef.current = false;
     didDragRef.current = false;
     suppressClickRef.current = false;
-    startXRef.current = xRef.current;
+    startXRef.current = currentXRef.current;
     pointerStartRef.current = event.clientX;
-    lastXRef.current = event.clientX;
-    lastTimeRef.current = performance.now();
+    lastPointerXRef.current = event.clientX;
+    lastPointerTimeRef.current = performance.now();
     velocityRef.current = 0;
-
-    gsap.killTweensOf(trackRef.current);
+    motionModeRef.current = "idle";
+    stopMotionLoop();
+    targetXRef.current = currentXRef.current;
   };
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -236,32 +407,32 @@ export function ProjectGallery() {
       suppressClickRef.current = true;
       viewport.setPointerCapture(event.pointerId);
       viewport.classList.add(styles.isDragging);
-      startXRef.current = xRef.current;
+      startXRef.current = currentXRef.current;
       pointerStartRef.current = event.clientX;
     }
 
     event.preventDefault();
 
     const now = performance.now();
-    const dt = now - lastTimeRef.current;
+    const dt = now - lastPointerTimeRef.current;
     if (dt > 0) {
-      velocityRef.current = ((event.clientX - lastXRef.current) / dt) * 16;
+      const instant = (event.clientX - lastPointerXRef.current) / dt;
+      velocityRef.current = velocityRef.current * 0.65 + instant * 0.35;
     }
-    lastXRef.current = event.clientX;
-    lastTimeRef.current = now;
+    lastPointerXRef.current = event.clientX;
+    lastPointerTimeRef.current = now;
 
-    const moveDelta = event.clientX - pointerStartRef.current;
-    const { min, max } = getBounds();
-    const raw = startXRef.current + moveDelta;
-    let next = raw;
-    if (raw > max) {
-      next = max + (raw - max) * 0.25;
-    } else if (raw < min) {
-      next = min + (raw - min) * 0.25;
+    targetXRef.current =
+      startXRef.current + (event.clientX - pointerStartRef.current);
+    motionModeRef.current = "drag";
+
+    if (prefersReducedMotion()) {
+      currentXRef.current = targetXRef.current;
+      renderX(currentXRef.current);
+      return;
     }
 
-    xRef.current = next;
-    gsap.set(trackRef.current, { x: next });
+    startMotionLoop();
   };
 
   const endDrag = (pointerId: number) => {
@@ -270,7 +441,6 @@ export function ProjectGallery() {
     }
 
     const viewport = viewportRef.current;
-    const track = trackRef.current;
     const wasDragging = isDraggingRef.current;
 
     dragArmedRef.current = false;
@@ -282,25 +452,21 @@ export function ProjectGallery() {
       viewport.releasePointerCapture(pointerId);
     }
 
-    if (!wasDragging || !track) {
+    if (!wasDragging) {
+      motionModeRef.current = "idle";
       return;
     }
 
-    const { min, max } = getBounds();
-    const projected = xRef.current + velocityRef.current * 18;
-    const target = Math.min(max, Math.max(min, projected));
+    if (prefersReducedMotion() || Math.abs(velocityRef.current) < 0.04) {
+      targetXRef.current = currentXRef.current;
+      motionModeRef.current = "idle";
+      stopMotionLoop();
+      renderX(currentXRef.current);
+      return;
+    }
 
-    gsap.to(track, {
-      x: target,
-      duration: 0.85,
-      ease: "power3.out",
-      onUpdate: () => {
-        xRef.current = Number(gsap.getProperty(track, "x"));
-      },
-      onComplete: () => {
-        xRef.current = target;
-      },
-    });
+    motionModeRef.current = "coast";
+    startMotionLoop();
   };
 
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -339,22 +505,30 @@ export function ProjectGallery() {
         onPointerCancel={nativeScroll ? undefined : onPointerCancel}
       >
         <ul ref={trackRef} className={styles.track}>
-          {projects.map((project) => (
-            <li key={project.slug} className={styles.slide}>
-              <ProjectCard
-                project={project}
-                variant="gallery"
-                className={styles.card}
-                mediaClassName={styles.media}
-                draggable={false}
-                onClick={
-                  nativeScroll || project.status === "teaser"
-                    ? undefined
-                    : onCardClick
-                }
-              />
-            </li>
-          ))}
+          {Array.from({ length: LOOP_COPIES }, (_, copyIndex) =>
+            galleryProjects.map((project) => {
+              const isClone = copyIndex > 0;
+
+              return (
+                <li
+                  key={`${project.slug}-${copyIndex}`}
+                  className={styles.slide}
+                  data-slide=""
+                  aria-hidden={isClone || undefined}
+                  inert={isClone || undefined}
+                >
+                  <ProjectCard
+                    project={project}
+                    variant="gallery"
+                    className={styles.card}
+                    mediaClassName={styles.media}
+                    draggable={false}
+                    onClick={nativeScroll ? undefined : onCardClick}
+                  />
+                </li>
+              );
+            }),
+          )}
         </ul>
       </div>
 

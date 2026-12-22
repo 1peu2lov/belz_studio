@@ -1,4 +1,5 @@
 .page {
+  --project-grid-gap: clamp(1rem, 1.6vw, 1.5rem);
   min-height: 100svh;
   background: #080c0d;
   color: #f9f9f9;
@@ -13,7 +14,7 @@
   width: calc(100% - (var(--page-padding) * 2));
   margin-inline: auto;
   display: grid;
-  gap: clamp(var(--space-3xl), 10vh, 6.5rem);
+  gap: clamp(3rem, 7vh, 5rem);
   padding-bottom: var(--space-3xl);
 }
 
@@ -31,7 +32,68 @@
 .introCopy {
   display: grid;
   gap: var(--space-md);
-  max-width: 44rem;
+  align-content: start;
+}
+
+.introActions {
+  padding-top: var(--space-sm);
+}
+
+.introVisual {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--border-radius);
+  aspect-ratio: 4 / 5;
+  background: color-mix(in srgb, #f9f9f9 4%, #080c0d);
+}
+
+.introVisualContain {
+  aspect-ratio: 5 / 4;
+  background: transparent;
+}
+
+.introVisualMedia {
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+
+.introVisualMediaContain {
+  object-fit: contain;
+  padding: clamp(0.75rem, 2.5vw, 1.5rem);
+}
+
+.introVisualNative {
+  background: transparent;
+}
+
+.introVisualNative .introVisualMediaContain {
+  padding: 0;
+}
+
+@media (min-width: 48rem) {
+  .intro {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--project-grid-gap);
+    align-items: stretch;
+  }
+
+  .introCopy {
+    grid-column: 1 / span 7;
+    padding-block: var(--space-sm);
+  }
+
+  .introVisual {
+    grid-column: 8 / span 5;
+    aspect-ratio: auto;
+    min-height: 22rem;
+  }
+
+  .introVisualNative {
+    min-height: 0;
+    align-self: start;
+  }
 }
 
 .eyebrow {
@@ -56,17 +118,15 @@
 
 .presentation {
   margin: 0;
+  max-width: 38rem;
   font-family: var(--font-primary);
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.25rem);
   line-height: var(--line-height-normal);
   color: color-mix(in srgb, #f9f9f9 68%, transparent);
 }
 
-.meta {
-  border-top: var(--border-width) solid color-mix(in srgb, #f9f9f9 14%, transparent);
-}
-
 .metaList {
+  display: grid;
   margin: 0;
   padding: 0;
 }
@@ -79,10 +139,20 @@
 }
 
 @media (min-width: 48rem) {
+  .metaList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--project-grid-gap);
+  }
+
   .metaRow {
-    grid-template-columns: minmax(10rem, 0.35fr) minmax(0, 1fr);
-    gap: var(--space-xl);
-    align-items: baseline;
+    align-content: start;
+    padding-block: clamp(1.25rem, 2.8vh, 1.75rem);
+  }
+}
+
+@media (min-width: 64rem) {
+  .metaList {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -123,9 +193,17 @@
 
 @media (min-width: 48rem) {
   .splitText {
-    grid-template-columns: minmax(12rem, 0.4fr) minmax(0, 1fr);
-    gap: var(--space-xl);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--project-grid-gap);
     align-items: start;
+  }
+
+  .splitTitle {
+    grid-column: 1 / span 4;
+  }
+
+  .splitBody {
+    grid-column: 5 / span 8;
   }
 }
 
@@ -149,6 +227,28 @@
 .outcome {
   display: grid;
   gap: var(--space-xl);
+}
+
+.outcomeHead {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+  .outcomeHead {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--project-grid-gap);
+    align-items: end;
+  }
+
+  .outcomeTitle {
+    grid-column: 1 / span 8;
+  }
+
+  .outcomeActions {
+    grid-column: 9 / span 4;
+    justify-self: end;
+  }
 }
 
 .outcomeTitle {

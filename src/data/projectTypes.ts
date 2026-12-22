@@ -21,7 +21,28 @@ export type ProjectMedia = {
   fit?: "cover" | "contain";
   /** Largeur max centrée (utile pour collages type phones). */
   maxWidth?: "sm" | "md" | "lg";
+  /** Format natif du média, pour garder le cadre sans recadrer. */
+  width?: number;
+  height?: number;
 };
+
+export type ProjectMasonryItem =
+  | (ProjectMedia & {
+      kind?: "image";
+      width: number;
+      height: number;
+      /** Réduit le visuel dans la carte, sans changer son format. */
+      maxHeight?: "sm" | "md";
+    })
+  | {
+      kind: "video";
+      src: string;
+      alt: string;
+      poster?: string;
+      autoplay?: boolean;
+      width: number;
+      height: number;
+    };
 
 export type ProjectCardMedia = {
   image: ProjectMedia;
@@ -78,6 +99,13 @@ export type ProjectSection =
       variant?: "default" | "products";
     }
   | {
+      /** Grille masonry : les cartes suivent le format natif du média. */
+      type: "masonry";
+      title?: string;
+      body?: string;
+      media: ProjectMasonryItem[];
+    }
+  | {
       type: "video";
       title?: string;
       body?: string;
@@ -109,7 +137,7 @@ export type ProjectSection =
   | {
       type: "outcome";
       title?: string;
-      video: {
+      video?: {
         src: string;
         poster?: string;
         alt?: string;

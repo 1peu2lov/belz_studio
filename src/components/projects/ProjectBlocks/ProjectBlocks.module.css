@@ -25,15 +25,38 @@
   color: color-mix(in srgb, #f9f9f9 68%, transparent);
 }
 
+.sectionHead {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 48rem) {
+  .sectionHead {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 1.6vw, 1.5rem);
+    align-items: start;
+  }
+
+  .sectionHead .blockTitle {
+    grid-column: 1 / span 4;
+  }
+
+  .sectionHead .body {
+    grid-column: 5 / span 8;
+  }
+
+  .sectionHead .blockTitle:only-child {
+    grid-column: 1 / span 8;
+  }
+
+  .sectionHead .body:only-child {
+    grid-column: 5 / span 8;
+  }
+}
+
 .fullBleedSection {
   display: grid;
   gap: var(--space-xl);
-}
-
-.fullBleedIntro {
-  display: grid;
-  gap: var(--space-md);
-  max-width: 40rem;
 }
 
 .fullBleed {
@@ -89,8 +112,16 @@
 
 @media (min-width: 48rem) {
   .pair {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-lg);
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .pairItem:nth-child(1) {
+    grid-column: 1 / span 6;
+  }
+
+  .pairItem:nth-child(2) {
+    grid-column: 7 / span 6;
   }
 }
 
@@ -114,23 +145,30 @@
 
 @media (min-width: 48rem) {
   .textMedia {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(var(--space-xl), 4vw, var(--space-3xl));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 1.6vw, 1.5rem);
   }
 
-  .textMediaMediaFirst {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  .textMediaCopy {
+    grid-column: 1 / span 5;
+  }
+
+  .textMediaFigure {
+    grid-column: 6 / span 7;
+  }
+
+  .textMediaMediaFirst .textMediaCopy {
+    grid-column: 8 / span 5;
   }
 
   .textMediaMediaFirst .textMediaFigure {
-    order: -1;
+    grid-column: 1 / span 7;
   }
 }
 
 .textMediaCopy {
   display: grid;
   gap: var(--space-md);
-  max-width: 36rem;
 }
 
 .textMediaFigure {
@@ -150,15 +188,9 @@
   gap: var(--space-xl);
 }
 
-.gridIntro {
-  display: grid;
-  gap: var(--space-md);
-  max-width: 40rem;
-}
-
 .grid {
   display: grid;
-  gap: var(--space-md);
+  gap: clamp(1rem, 1.6vw, 1.5rem);
   grid-template-columns: 1fr;
 }
 
@@ -177,19 +209,15 @@
 /* Canettes / produits : 2×2 mobile, 4 en ligne desktop */
 .gridProducts {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
+  gap: clamp(1rem, 1.6vw, 1.5rem);
   align-items: end;
   justify-items: center;
-  max-width: 52rem;
-  margin-inline: auto;
   width: 100%;
 }
 
 @media (min-width: 48rem) {
   .gridProducts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-lg);
-    max-width: 45rem;
   }
 }
 
@@ -232,12 +260,6 @@
   gap: var(--space-xl);
 }
 
-.videoIntro {
-  display: grid;
-  gap: var(--space-md);
-  max-width: 40rem;
-}
-
 .videoFigure {
   margin: 0;
 }
@@ -270,12 +292,6 @@
   gap: var(--space-xl);
 }
 
-.portraitIntro {
-  display: grid;
-  gap: var(--space-md);
-  max-width: 40rem;
-}
-
 .portraitLayout {
   display: grid;
   gap: var(--space-lg);
@@ -284,8 +300,18 @@
 
 @media (min-width: 48rem) {
   .portraitLayout {
-    grid-template-columns: minmax(12rem, 0.42fr) minmax(0, 1fr);
-    gap: clamp(var(--space-lg), 4vw, var(--space-3xl));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 1.6vw, 1.5rem);
+  }
+
+  .portraitVideoWrap {
+    grid-column: 1 / span 4;
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .portraitSide {
+    grid-column: 5 / span 8;
   }
 }
 
@@ -313,7 +339,6 @@
 .portraitSideCopy {
   display: grid;
   gap: var(--space-md);
-  max-width: 34rem;
 }
 
 .portraitSideFigure {

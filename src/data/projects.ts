@@ -1,4 +1,5 @@
 import { cacolacProject } from "@/data/projects/cacolac";
+import { emergenceProject } from "@/data/projects/emergence";
 import { nadsProject } from "@/data/projects/nads";
 import { poesieDeLameProject } from "@/data/projects/poesie-de-lame";
 import { tournisProject } from "@/data/projects/tournis";
@@ -12,6 +13,7 @@ import type {
 export type {
   Project,
   ProjectCardMedia,
+  ProjectMasonryItem,
   ProjectMedia,
   ProjectMetaField,
   ProjectSection,
@@ -50,6 +52,7 @@ export const projects: Project[] = [
   cacolacProject,
   tournisProject,
   nadsProject,
+  emergenceProject,
   ...teaserProjects,
 ];
 
@@ -140,4 +143,23 @@ export function getProjectMetaFields(project: Project): ProjectMetaField[] {
   return fields.filter(
     (field) => field.label.toLowerCase() !== "date de réalisation",
   );
+}
+
+/** Lien du site livré, s’il est renseigné dans le bloc outcome. */
+export function getProjectSiteLink(project: Project): {
+  url: string;
+  label: string;
+} | null {
+  const outcome = project.sections?.find(
+    (section) => section.type === "outcome",
+  );
+
+  if (outcome && outcome.type === "outcome" && outcome.siteUrl) {
+    return {
+      url: outcome.siteUrl,
+      label: outcome.siteLabel ?? "Visiter le site",
+    };
+  }
+
+  return null;
 }

@@ -73,54 +73,39 @@ export const tournisProject: Project = {
       ],
     },
     {
-      type: "split-text",
-      title: "Contexte et objectif",
-      body: "Tournis est une maison de joaillerie imaginaire située à Bordeaux. Le brief : poser une refonte graphique complète — de l’identité à la présence digitale — dans un univers élégant, intemporel et affirmé. Le projet s’est construit à deux. LP Design a porté la conception du logo, du brandboard et de l’identité visuelle. Belz Studio a pris en charge le design UX/UI et le développement du site web, pour traduire cette identité en expérience navigable.",
-    },
-    {
-      type: "full-bleed",
-      title: "Identité visuelle",
-      body: "Logo, typographie, palette marine et or, motif et applications : le brandboard pose le langage de la marque. Conception identité visuelle : LP Design (@lp.designn). Ce socle a servi de base aux supports print, au design d’interface et au développement du site.",
-      media: {
-        src: `${DIR}/Brandboard.png`,
-        alt: "Brandboard Tournis — logo, typo, couleurs, mockups et pattern",
-        fit: "contain",
-      },
-    },
-    {
-      type: "pair",
+      type: "masonry",
       media: [
+        {
+          src: `${DIR}/Brandboard.png`,
+          alt: "Brandboard Tournis — logo, typo, couleurs, mockups et pattern",
+          width: 1620,
+          height: 1080,
+        },
         {
           src: `${DIR}/mockup-cartedevisite.png`,
           alt: "Cartes de visite Tournis — recto logo et verso coordonnées Bordeaux",
-          fit: "cover",
+          width: 3000,
+          height: 2250,
         },
         {
           src: `${DIR}/mockup-invitation.png`,
           alt: "Papeterie Maison Tournis — chemise, invitation et lettre",
-          fit: "cover",
+          width: 4500,
+          height: 3500,
+        },
+        {
+          src: `${DIR}/mockup-brochure.jpg`,
+          alt: "Brochure dépliable Tournis Joaillerie",
+          width: 2400,
+          height: 1714,
+        },
+        {
+          src: `${DIR}/mockup-pinterest.png`,
+          alt: "Profil Pinterest Tournis — boards et identité digitale",
+          width: 1920,
+          height: 1080,
         },
       ],
-    },
-    {
-      type: "full-bleed",
-      title: "Brochure",
-      body: "Un livret dépliable pour raconter la maison, le savoir-faire et les créations — du geste de l’atelier aux pièces joaillières.",
-      media: {
-        src: `${DIR}/mockup-brochure.jpg`,
-        alt: "Brochure dépliable Tournis Joaillerie",
-        fit: "contain",
-      },
-    },
-    {
-      type: "full-bleed",
-      title: "Présence digitale",
-      body: "L’identité se prolonge sur Pinterest : boards, ton éditorial et univers visuel pour prolonger la maison au quotidien.",
-      media: {
-        src: `${DIR}/mockup-pinterest.png`,
-        alt: "Profil Pinterest Tournis — boards et identité digitale",
-        fit: "contain",
-      },
     },
     {
       type: "split-text",
@@ -136,7 +121,7 @@ export const tournisProject: Project = {
         alt: "Parcours du site web Tournis",
       },
       siteUrl: "https://tournis.netlify.app/",
-      siteLabel: "Voir le site",
+      siteLabel: "Visiter le site",
     },
   ],
 };

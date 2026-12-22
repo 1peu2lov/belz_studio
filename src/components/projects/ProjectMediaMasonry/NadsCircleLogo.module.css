@@ -1,0 +1,28 @@
+.logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.ring {
+  transform-origin: 237.423px 233.103px;
+  transform-box: view-box;
+  animation: nads-logo-spin 36s linear infinite;
+}
+
+@keyframes nads-logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}
