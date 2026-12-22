@@ -102,8 +102,7 @@ function renderSection(project: Project, section: ProjectSection, index: number)
             className={cn(
               styles.introVisual,
               section.visual.fit === "contain" && styles.introVisualContain,
-              section.visual.width &&
-                section.visual.height &&
+              Boolean(section.visual.width && section.visual.height) &&
                 styles.introVisualNative,
             )}
             style={
