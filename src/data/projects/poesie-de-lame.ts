@@ -56,43 +56,54 @@ export const poesieDeLameProject: Project = {
       ],
     },
     {
-      type: "split-text",
-      title: "Contexte et objectif",
-      body: "Cindy Belz souhaitait réunir ses différentes pratiques sous un même univers. Poésie de l’Âme est née de cette volonté de donner une identité commune à ses activités et de présenter clairement ses cours, ateliers et retraites. Le projet associe la création d’une identité visuelle à la conception d’un site qui facilite la découverte de son offre.",
-    },
-    {
-      type: "portrait-row",
-      title: "Identité visuelle",
-      body: "L’identité repose sur un équilibre entre structure et fluidité. Les lignes droites et ondulées, les teintes douces et les choix typographiques composent un univers pensé pour relier les différentes pratiques de la marque.",
-      video: {
-        src: `${DIR}/Composition 1_5.opt.mp4`,
-        poster: `${DIR}/Mockup.png`,
-        alt: "Animation de l’identité visuelle Poésie de l’Âme",
-        autoplay: true,
-      },
-      sideMedia: [
+      type: "masonry",
+      media: [
+        {
+          kind: "video",
+          src: `${DIR}/Composition 1_5.mp4`,
+          poster: `${DIR}/Mockup.png`,
+          alt: "Animation de l’identité visuelle Poésie de l’Âme",
+          autoplay: true,
+          width: 1080,
+          height: 1920,
+        },
         {
           src: `${DIR}/Mockup.png`,
           alt: "Cartes de visite Poésie de l’Âme — logo PA et charte visuelle",
-          fit: "contain",
+          width: 2048,
+          height: 1424,
+        },
+        {
+          src: `${DIR}/phones.png`,
+          alt: "Templates Instagram Poésie de l’Âme — stories et publication",
+          width: 1009,
+          height: 632,
+        },
+        {
+          src: `${DIR}/P2A_post_1.jpg`,
+          alt: "Post Instagram Poésie de l’Âme — Les Nimayas du Yoga",
+          width: 1080,
+          height: 1350,
+        },
+        {
+          src: `${DIR}/P2A_post_2.jpg`,
+          alt: "Post Instagram Poésie de l’Âme — Ralentir n’est pas",
+          width: 1080,
+          height: 1350,
+        },
+        {
+          src: `${DIR}/yoga photoshoot.jpg`,
+          alt: "Séance photo yoga Poésie de l’Âme en bord de mer",
+          width: 1639,
+          height: 2048,
+        },
+        {
+          src: `${DIR}/IMG_0426.JPG`,
+          alt: "Posture de yoga sur la plage pour Poésie de l’Âme",
+          width: 3024,
+          height: 4032,
         },
       ],
-    },
-    {
-      type: "split-text",
-      title: "Expérience web",
-      body: "Le site prolonge cet univers et organise les différentes activités pour aider les visiteurs à découvrir les pratiques proposées, consulter les informations et accéder aux possibilités de réservation.",
-    },
-    {
-      type: "full-bleed",
-      title: "Supports de communication",
-      body: "Templates Instagram et déclinaisons pour accompagner le lancement et la présence de la marque au quotidien.",
-      media: {
-        src: `${DIR}/phones.png`,
-        alt: "Templates Instagram Poésie de l’Âme — stories et publication",
-        fit: "contain",
-        maxWidth: "md",
-      },
     },
     {
       type: "outcome",
@@ -103,7 +114,7 @@ export const poesieDeLameProject: Project = {
         alt: "Vidéo de navigation du site Poésie de l’Âme",
       },
       siteUrl: "https://www.poesiedelame.com/",
-      siteLabel: "Voir le site",
+      siteLabel: "Visiter le site",
     },
   ],
 };

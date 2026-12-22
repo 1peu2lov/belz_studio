@@ -7,6 +7,25 @@ import { cn } from "@/utils/cn";
 
 import styles from "./ProjectBlocks.module.css";
 
+function ProjectSectionHead({
+  title,
+  body,
+}: {
+  title?: string;
+  body?: string;
+}) {
+  if (!title && !body) {
+    return null;
+  }
+
+  return (
+    <div className={styles.sectionHead}>
+      {title ? <h2 className={styles.blockTitle}>{title}</h2> : null}
+      {body ? <p className={styles.body}>{body}</p> : null}
+    </div>
+  );
+}
+
 type FullBleedProps = {
   media: ProjectMedia;
   title?: string;
@@ -36,12 +55,7 @@ export function ProjectFullBleed({
 
   return (
     <section className={cn(styles.fullBleedSection, className)} aria-label={title}>
-      {(title || body) && (
-        <div className={styles.fullBleedIntro}>
-          {title ? <h2 className={styles.blockTitle}>{title}</h2> : null}
-          {body ? <p className={styles.body}>{body}</p> : null}
-        </div>
-      )}
+      <ProjectSectionHead title={title} body={body} />
       <figure className={cn(styles.fullBleed, maxWidthClass)}>
         <div
           className={cn(
@@ -81,7 +95,7 @@ export function ProjectPair({ media }: PairProps) {
               src={item.src}
               alt={item.alt}
               fill
-              sizes="(max-width: 48rem) 100vw, 50vw"
+              sizes="(max-width: 48rem) 100vw, 45vw"
               className={cn(
                 styles.mediaCover,
                 item.fit === "contain" && styles.mediaContain,
@@ -156,12 +170,7 @@ export function ProjectMediaGrid({
 
   return (
     <section className={styles.gridSection} aria-label={title}>
-      {(title || body) && (
-        <div className={styles.gridIntro}>
-          {title ? <h2 className={styles.blockTitle}>{title}</h2> : null}
-          {body ? <p className={styles.body}>{body}</p> : null}
-        </div>
-      )}
+      <ProjectSectionHead title={title} body={body} />
       <div
         className={cn(
           styles.grid,
@@ -228,12 +237,7 @@ export function ProjectVideo({
 }: VideoProps) {
   return (
     <section className={styles.videoSection} aria-label={title ?? alt}>
-      {(title || body) && (
-        <div className={styles.videoIntro}>
-          {title ? <h2 className={styles.blockTitle}>{title}</h2> : null}
-          {body ? <p className={styles.body}>{body}</p> : null}
-        </div>
-      )}
+      <ProjectSectionHead title={title} body={body} />
       <figure
         className={cn(
           styles.videoFigure,
@@ -281,14 +285,10 @@ export function ProjectPortraitRow({
 
   return (
     <section className={styles.portraitRow} aria-label={title}>
-      {(title || (body && images.length > 0)) && (
-        <div className={styles.portraitIntro}>
-          {title ? <h2 className={styles.blockTitle}>{title}</h2> : null}
-          {body && images.length > 0 ? (
-            <p className={styles.body}>{body}</p>
-          ) : null}
-        </div>
-      )}
+      <ProjectSectionHead
+        title={title}
+        body={body && images.length > 0 ? body : undefined}
+      />
 
       <div className={styles.portraitLayout}>
         <figure className={styles.portraitVideoWrap}>

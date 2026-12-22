@@ -52,6 +52,8 @@
   width: max-content;
   padding-inline: var(--page-padding);
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .viewport.nativeScroll .track {
