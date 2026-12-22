@@ -16,6 +16,7 @@ import {
 import { ProjectMediaMasonry } from "@/components/projects/ProjectMediaMasonry/ProjectMediaMasonry";
 import { ContactCTA } from "@/components/sections/ContactCTA/ContactCTA";
 import { Button } from "@/components/ui/Button/Button";
+import { LazyVideo } from "@/components/ui/LazyVideo/LazyVideo";
 import {
   getProjectMetaFields,
   getProjectSiteLink,

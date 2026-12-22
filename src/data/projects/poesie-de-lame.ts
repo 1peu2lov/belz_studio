@@ -23,7 +23,7 @@ export const poesieDeLameProject: Project = {
       src: `${DIR}/Poesie_de_lame_card.jpg`,
       alt: "Aperçu du projet Poésie de l’Âme",
     },
-    hoverVideo: `${DIR}/video_site_navigation.mp4`,
+    hoverVideo: `${DIR}/video_site_navigation.opt.mp4`,
   },
   sections: [
     {
@@ -109,7 +109,7 @@ export const poesieDeLameProject: Project = {
       type: "outcome",
       title: "Le site web",
       video: {
-        src: `${DIR}/video_site_navigation.mp4`,
+        src: `${DIR}/video_site_navigation.opt.mp4`,
         poster: `${DIR}/Poesie_de_lame_card.jpg`,
         alt: "Vidéo de navigation du site Poésie de l’Âme",
       },
